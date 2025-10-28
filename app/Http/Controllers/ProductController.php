@@ -10,47 +10,63 @@ class ProductController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request) // Tambahkan Request $request
     {
-        // mengambil data dari database melalui model Product,
-        //fungsi all() sama seperti SELECT * FROM
-        $data = Product::all();
-        return view("master-data.product-master.index-product", compact('data'));
+        $query = Product::query();
+    if ($request->has('search') && $request->search != '') {
+        $search = $request->search;
+        $query->where('product_name', 'like', '%' . $search . '%');
+    }
+
+    $sortBy = $request->get('sort_by', 'id'); // Default sort by ID
+    $sortDirection = $request->get('sort_direction', 'asc'); // Default ascending
+
+    $allowedSortColumns = ['id', 'product_name', 'unit', 'type', 'information', 'qty', 'producer'];
+    if (in_array($sortBy, $allowedSortColumns)) {
+        $query->orderBy($sortBy, $sortDirection);
+    }
+
+    $products = $query->paginate(5)->appends($request->query()); // appends() agar search & sort tetap ada saat ganti halaman
+
+    return view("master-data.product-master.index-product", compact('products', 'sortBy', 'sortDirection')); // Kirim variabel sort ke view
     }
 
     /**
      * Show the form for creating a new resource.
      */
-   public function create()
+    public function create()
     {
-    return view("master-data.product-master.create-product");
+        return view("master-data.product-master.create-product");
     }
 
     /**
      * Store a newly created resource in storage.
      */
-public function store(Request $request)
+    public function store(Request $request)
     {
-    $validasi_data = $request->validate([
-        'product_name' => 'required|string|max:255',
-        'unit'         => 'required|string|max:50',
-        'type'         => 'required|string|max:50',
-        'information'  => 'nullable|string',
-        'qty'          => 'required|integer',
-        'producer'     => 'required|string|max:255',
-    ]);
+        $validasi_data = $request->validate([
+            'product_name' => 'required|string|max:255',
+            'unit'         => 'required|string|max:50',
+            'type'         => 'required|string|max:50',
+            'information'  => 'nullable|string',
+            'qty'          => 'required|integer',
+            'producer'     => 'required|string|max:255',
+        ]);
 
-    Product::create($validasi_data);
-
-    return redirect()->back()->with('success', 'Product created successfully!');
+        Product::create($validasi_data);
+        return redirect()->route('product.index')->with('success', 'Product created successfully!');
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(string $id) // Ini adalah fungsi untuk Detail Produk
     {
-        //
+        // Cari produk berdasarkan ID, kalau tidak ada, tampilkan 404 [cite: 234]
+        $product = Product::findOrFail($id);
+
+        // Tampilkan view baru dan kirim data produk tersebut [cite: 235]
+        return view("master-data.product-master.detail-product", compact('product'));
     }
 
     /**
@@ -68,25 +84,24 @@ public function store(Request $request)
     public function update(Request $request, string $id)
     {
         $request->validate([
-    'product_name' => 'required|string|max:255',
-    'unit' => 'required|string|max:255',
-    'type' => 'required|string|max:255',
-    'information' => 'nullable|string',
-    'qty' => 'required|integer|min:1',
-    'producer' => 'required|string|max:255',
-    ]);
+            'product_name' => 'required|string|max:255',
+            'unit'         => 'required|string|max:255',
+            'type'         => 'required|string|max:255',
+            'information'  => 'nullable|string',
+            'qty'          => 'required|integer|min:1',
+            'producer'     => 'required|string|max:255',
+        ]);
 
-    $product = Product::findOrFail($id);
-    $product->update([
-        'product_name' => $request->product_name,
-        'unit' => $request->unit,
-        'type' => $request->type,
-        'information' => $request->information,
-        'qty' => $request->qty,
-        'producer' => $request->producer,
-    ]);
-
-    return redirect()->back()->with('success', 'Product update successfully!');
+        $product = Product::findOrFail($id);
+        $product->update([
+            'product_name' => $request->product_name,
+            'unit'         => $request->unit,
+            'type'         => $request->type,
+            'information'  => $request->information,
+            'qty'          => $request->qty,
+            'producer'     => $request->producer,
+        ]);
+        return redirect()->route('product.index')->with('success', 'Product updated successfully!');
     }
 
     /**
@@ -94,6 +109,11 @@ public function store(Request $request)
      */
     public function destroy(string $id)
     {
-        //
+        $product = Product::find($id);
+        if ($product) {
+            $product->delete();
+            return redirect()->back()->with('success', 'Product berhasil dihapus.');
+        }
+        return redirect()->back()->with('error', 'Product tidak ditemukan.');
     }
 }

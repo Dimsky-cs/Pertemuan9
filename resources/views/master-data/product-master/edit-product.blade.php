@@ -1,121 +1,120 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-xl font-semibold leading-tight text-gray-800">
-            {{ __('Dashboard') }}
+        {{-- Ganti Judul --}}
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            Update Product
         </h2>
     </x-slot>
-
 
     <div class="py-12">
         <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
             <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     <div class="container mx-auto mt-5">
-                        <h2 class="mb-5 text-2xl font-bold">Create New Product</h2>
+                        {{-- Ganti Judul di sini juga --}}
+                        <h2 class="mb-5 text-2xl font-bold">Update Product</h2>
 
-
-                        <!-- Session Success Message -->
                         <x-auth-session-status class="mb-4" :status="session('success')" />
 
+                        @if ($errors->any())
+                            <div class="mb-4 rounded-lg bg-red-50 p-4 text-red-500">
+                                <ul>
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
 
-                        <!-- Product Form -->
-                        <form action="{{ route('product-store') }}" method="POST" class="space-y-4">
+                        {{-- PASTIKAN SEMUA INPUT ADA DI DALAM FORM --}}
+                        <form action="{{ route('product.update', $product->id) }}" method="POST" class="space-y-4">
                             @csrf
+                            @method('PUT')
 
-
-                            <!-- Product Name -->
                             <div class="form-group">
                                 <label for="product_name" class="block text-sm font-medium text-gray-700">
                                     Product Name
                                 </label>
+                                {{-- Tambahkan value --}}
                                 <input type="text" id="product_name" name="product_name"
-                                    class="block w-full p-2 mt-1 border border-gray-300 rounded-md shadow-sm
-                                           focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                    value="{{ old('product_name', $product->product_name) }}"
+                                    class="block w-full p-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                     required>
                             </div>
 
-
-                            <!-- Unit -->
                             <div class="form-group">
                                 <label for="unit" class="block text-sm font-medium text-gray-700">
                                     Unit
                                 </label>
                                 <select id="unit" name="unit"
-                                    class="block w-full p-2 mt-1 border border-gray-300 rounded-md shadow-sm
-                                           focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                    class="block w-full p-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                     required>
-                                    <option value="" disabled selected>Select a unit</option>
-                                    <option value="kg">Kilogram (kg)</option>
-                                    <option value="ltr">Liter (ltr)</option>
-                                    <option value="pcs">Pieces (pcs)</option>
-                                    <option value="box">Box</option>
+                                    <option value="" disabled>Select a unit</option>
+                                    {{-- Tambahkan logika selected --}}
+                                    <option value="kg" {{ old('unit', $product->unit) == 'kg' ? 'selected' : '' }}>
+                                        Kilogram (kg)</option>
+                                    <option value="ltr" {{ old('unit', $product->unit) == 'ltr' ? 'selected' : '' }}>
+                                        Liter (ltr)</option>
+                                    <option value="pcs" {{ old('unit', $product->unit) == 'pcs' ? 'selected' : '' }}>
+                                        Pieces (pcs)</option>
+                                    <option value="box" {{ old('unit', $product->unit) == 'box' ? 'selected' : '' }}>
+                                        Box</option>
                                 </select>
                             </div>
 
-
-                            <!-- Type -->
                             <div class="form-group">
                                 <label for="type" class="block text-sm font-medium text-gray-700">
                                     Type
                                 </label>
+                                {{-- Tambahkan value --}}
                                 <input type="text" id="type" name="type"
-                                    class="block w-full p-2 mt-1 border border-gray-300 rounded-md shadow-sm
-                                           focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                    value="{{ old('type', $product->type) }}"
+                                    class="block w-full p-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                     required>
                             </div>
 
-
-                            <!-- Information -->
                             <div class="form-group">
                                 <label for="information" class="block text-sm font-medium text-gray-700">
                                     Information
                                 </label>
+                                {{-- Tambahkan value di dalam textarea --}}
                                 <textarea id="information" name="information" rows="3"
-                                    class="block w-full p-2 mt-1 border border-gray-300 rounded-md shadow-sm
-                                           focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"></textarea>
+                                    class="block w-full p-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">{{ old('information', $product->information) }}</textarea>
                             </div>
 
-
-                            <!-- Quantity -->
                             <div class="form-group">
                                 <label for="qty" class="block text-sm font-medium text-gray-700">
                                     Quantity
                                 </label>
+                                {{-- Tambahkan value --}}
                                 <input type="number" id="qty" name="qty"
-                                    class="block w-full p-2 mt-1 border border-gray-300 rounded-md shadow-sm
-                                           focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                    value="{{ old('qty', $product->qty) }}"
+                                    class="block w-full p-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                     required>
                             </div>
 
-
-                            <!-- Producer -->
                             <div class="form-group">
                                 <label for="producer" class="block text-sm font-medium text-gray-700">
                                     Producer
                                 </label>
+                                {{-- Tambahkan value --}}
                                 <input type="text" id="producer" name="producer"
-                                    class="block w-full p-2 mt-1 border border-gray-300 rounded-md shadow-sm
-                                           focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                    value="{{ old('producer', $product->producer) }}"
+                                    class="block w-full p-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                     required>
                             </div>
 
-
-                            <!-- Submit Button -->
                             <button type="submit"
-                                class="inline-flex justify-center px-4 py-2 text-sm font-medium text-white
-                                       bg-indigo-600 border border-transparent rounded-md shadow-sm
-                                       hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2
-                                       focus:ring-indigo-500">
-                                Submit
+                                class="inline-flex justify-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                {{-- Ganti Teks Tombol --}}
+                                Update Product
                             </button>
-                        </form>
+                        </form> {{-- Pindahkan penutup form ke sini --}}
                     </div>
-
-
-                    <!-- Include Vite's JS assets -->
-                    @vite('resources/js/app.js')
                 </div>
             </div>
         </div>
     </div>
+
+    {{-- @vite('resources/js/app.js') --}}
 </x-app-layout>
